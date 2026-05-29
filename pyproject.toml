@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "prode-mundial-2026"
+version = "0.1.0"
+description = "Probabilistic + game-theory engine for FIFA World Cup 2026 pools."
+requires-python = ">=3.10"
+dependencies = [
+  "numpy",
+  "pandas",
+  "scipy",
+  "matplotlib",
+  "tabulate",
+  "requests",
+  "beautifulsoup4",
+  "tqdm",
+  "joblib",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
