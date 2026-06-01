@@ -153,6 +153,8 @@ def fit_dc_params(
         constraints=constraints,
         options={"maxiter": 500, "ftol": 1e-8},
     )
+    if not res.success:
+        logger.warning("Dixon-Coles MLE did not converge: %s", res.message)
     theta_opt = res.x if res.success else x0
     intercept, home_adv, rho, attack_opt, defense_opt = _unpack(theta_opt)
     attack_opt = attack_opt - attack_opt.mean()
@@ -186,11 +188,19 @@ def expected_goals(
     context: dict[str, Any] | None = None,
 ) -> tuple[float, float]:
     home_adj, away_adj = _context_adjustment(context)
+    home_advantage = dc_params.home_advantage
+    if context and context.get("neutral", False):
+        home_advantage = 0.0
+    if context and context.get("host_team") == home:
+        home_advantage = dc_params.home_advantage
+    if context and context.get("host_team") == away:
+        home_advantage = 0.0
+        away_adj += dc_params.home_advantage
     l_home_base = exp(
         dc_params.intercept
         + dc_params.attack.get(home, 0.0)
         - dc_params.defense.get(away, 0.0)
-        + dc_params.home_advantage
+        + home_advantage
         + home_adj
     )
     l_away_base = exp(
